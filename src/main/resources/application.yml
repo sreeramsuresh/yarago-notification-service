@@ -1,0 +1,116 @@
+server:
+  port: 8086
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: NOTIFICATION-SERVICE
+
+  # Redis Configuration
+  redis:
+    host: ${SPRING_REDIS_HOST:localhost}
+    port: ${SPRING_REDIS_PORT:6379}
+    password: ${SPRING_REDIS_PASSWORD:}
+    timeout: 60000
+    jedis:
+      pool:
+        max-active: 20
+        max-idle: 10
+        min-idle: 5
+        max-wait: -1ms
+
+  # Mail Configuration (Mock for now)
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: notifications@yarago.com
+    password: your-app-password
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+  # Jackson Configuration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+
+# Eureka Client Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+# Management Endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  health:
+    redis:
+      enabled: true
+    mail:
+      enabled: false
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.yarago.notification: DEBUG
+    org.springframework.web: DEBUG
+    org.springframework.messaging: DEBUG
+    org.springframework.data.redis: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/notification-service.log
+
+# Custom Notification Configuration
+notification:
+  sms:
+    provider: MOCK
+    api-url: https://api.sms-provider.com/send
+    api-key: your-api-key
+    sender-id: YARAGO
+    enabled: true
+
+  email:
+    from: notifications@yarago.com
+    from-name: Yarago Eye Hospital
+    enabled: true
+
+  websocket:
+    enabled: true
+    endpoint: /ws/notifications
+    allowed-origins: http://localhost:3000,http://localhost:5173
+
+  retry:
+    max-attempts: 3
+    delay-seconds: 60
+
+  scheduled:
+    enabled: true
+    thread-pool-size: 5
